@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "ResumeLM - AI Resume Builder for Tech Jobs",
     description: "Create ATS-optimized tech resumes in under 10 minutes. 3x your interview chances with AI-powered resume tailoring.",
-    url: "https://resumelm.com",
+    url: "https://resume-lm-ecru.vercel.app/home",
   },
   twitter: {
     title: "ResumeLM - AI Resume Builder for Tech Jobs",

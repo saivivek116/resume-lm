@@ -3,7 +3,7 @@
 // import { RESUME_IMPORTER_SYSTEM_MESSAGE, } from "@/lib/prompts";
 import { Profile, Resume } from "@/lib/types";
 import { bulletImpactSortSchema, textImportSchema, workExperienceBulletPointsSchema } from "@/lib/zod-schemas";
-import { generateObject, generateText, tool, type LanguageModelV1 } from "ai";
+import { generateObject, generateText, type LanguageModelV1 } from "ai";
 import { z } from "zod";
 import { initializeAIClient, type AIConfig } from '@/utils/ai-tools';
 import { getDefaultModel } from "@/lib/ai-models";
@@ -11,6 +11,7 @@ import { BULLET_IMPACT_SORTER_MESSAGE, PROFESSIONAL_SUMMARY_GENERATOR_MESSAGE, P
 import { projectAnalysisSchema, workExperienceItemsSchema } from "@/lib/zod-schemas";
 import { normalizeDescriptions } from "@/lib/resume-normalization";
 import { WorkExperience } from "@/lib/types";
+import { calculateTotalYearsOfExperience } from "@/lib/experience";
 
 
 
@@ -334,9 +335,11 @@ export async function sortBulletsByImpact(
 }
 
 // PROFESSIONAL SUMMARY GENERATION (used at tailored-resume creation)
-// Returns a 3-4 sentence summary paragraph that opens with a seniority-adjusted
-// title derived from the job's position title and the candidate's real total
-// years of experience (computed by the model from work_experience dates), e.g.
+// Returns a 3-4 sentence summary paragraph that opens with a title (derived from
+// the job description, falling back to the base resume's existing summary, and
+// finally to the model's own judgment) and the candidate's real total years of
+// experience (computed deterministically from work_experience dates via
+// calculateTotalYearsOfExperience, not by the model), e.g.
 // "Software Engineer with 5+ years of experience", aligned to the JD.
 export async function generateProfessionalSummary(
   params: {
@@ -350,6 +353,7 @@ export async function generateProfessionalSummary(
       description?: string | null;
       keywords?: string[] | null;
     };
+    baseProfessionalSummary?: string | null;
   },
   config?: AIConfig
 ): Promise<string> {
@@ -377,25 +381,24 @@ export async function generateProfessionalSummary(
     .filter(Boolean)
     .join('\n');
 
+  const yearsOfExperience = calculateTotalYearsOfExperience(params.profile.work_experience);
+
+  const baseSummaryBlock = params.baseProfessionalSummary
+    ? `\n\nCANDIDATE'S EXISTING BASE-RESUME PROFESSIONAL SUMMARY (fallback title source only — use only if the target job description doesn't make a title clear):\n${params.baseProfessionalSummary}`
+    : '';
+
   const { text } = await generateText({
     model: aiClient,
     system: PROFESSIONAL_SUMMARY_GENERATOR_MESSAGE.content as string,
     prompt: `CANDIDATE PROFILE (source of truth — only reference skills/experience present here):
 ${profileBlob}
 
-TARGET JOB:
-${jobBlob}
+CANDIDATE'S TOTAL YEARS OF PROFESSIONAL EXPERIENCE (precomputed, authoritative — use exactly this number in the opener as "<Title> with ${yearsOfExperience}+ years of experience"; do not recompute or second-guess it): ${yearsOfExperience}+ years
 
-Call getCurrentDate first, then compute the candidate's real years of experience and the seniority-adjusted opener title per your instructions. Write the professional summary paragraph now. 3-4 sentences, 60-90 words, plain text only.`,
-    tools: {
-      getCurrentDate: tool({
-        description:
-          'Returns today\'s real-world date. Call this before computing years of experience or resolving "Present" in work_experience date ranges, since your training data may be outdated.',
-        parameters: z.object({}),
-        execute: async () => new Date().toISOString().split('T')[0],
-      }),
-    },
-    maxSteps: 3,
+TARGET JOB:
+${jobBlob}${baseSummaryBlock}
+
+Write the professional summary paragraph now. 3-4 sentences, 60-90 words, plain text only.`,
   });
 
   return text.trim();

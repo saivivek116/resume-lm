@@ -311,6 +311,7 @@ export async function createTailoredResume(
         description: jobForSummary?.description ?? null,
         keywords: jobForSummary?.keywords ?? null,
       },
+      baseProfessionalSummary: baseResume.professional_summary ?? null,
     });
   } catch (summaryError) {
     console.warn('[createTailoredResume] professional summary generation failed:', summaryError);
@@ -424,6 +425,7 @@ export async function regenerateTailoredResume(
         description: jobForSummary?.description ?? null,
         keywords: jobForSummary?.keywords ?? null,
       },
+      baseProfessionalSummary: baseResume.professional_summary ?? null,
     });
   } catch (summaryError) {
     console.warn('[regenerateTailoredResume] professional summary generation failed:', summaryError);

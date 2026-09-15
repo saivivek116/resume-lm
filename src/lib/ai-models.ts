@@ -176,22 +176,6 @@ export const AI_MODELS: AIModel[] = [
     }
   },
   {
-    id: 'openai/gpt-oss-120b',
-    name: 'GPT-OSS 120B',
-    provider: 'openrouter',
-    features: {
-      isRecommended: false,
-      isUnstable: false,
-      maxTokens: 131072,
-      supportsVision: false,
-      supportsTools: true
-    },
-    availability: {
-      requiresApiKey: true,
-      requiresPro: false
-    }
-  },
-  {
     id: 'deepseek/deepseek-v3.2:nitro',
     name: 'DeepSeek V3.2',
     provider: 'openrouter',
@@ -208,40 +192,6 @@ export const AI_MODELS: AIModel[] = [
     }
   },
   {
-    id: 'google/gemma-4-31b-it:free',
-    name: 'Gemma 4 31B IT',
-    provider: 'openrouter',
-    features: {
-      isFree: true,
-      isRecommended: true,
-      isUnstable: false,
-      maxTokens: 131072,
-      supportsVision: false,
-      supportsTools: true
-    },
-    availability: {
-      requiresApiKey: true,
-      requiresPro: false
-    }
-  },
-  {
-    id: 'deepseek/deepseek-v4-flash',
-    name: 'DeepSeek V4 Flash',
-    provider: 'openrouter',
-    features: {
-      isFree: false,
-      isRecommended: false,
-      isUnstable: false,
-      maxTokens: 1000000,
-      supportsVision: false,
-      supportsTools: true
-    },
-    availability: {
-      requiresApiKey: true,
-      requiresPro: false
-    }
-  },
-  {
     id: 'minimax/minimax-m2.5',
     name: 'MiniMax M2.5',
     provider: 'openrouter',
@@ -249,6 +199,22 @@ export const AI_MODELS: AIModel[] = [
       isRecommended: false,
       isUnstable: false,
       maxTokens: 196608,
+      supportsVision: false,
+      supportsTools: true
+    },
+    availability: {
+      requiresApiKey: true,
+      requiresPro: false
+    }
+  },
+  {
+    id: 'qwen/qwen3.8-flash',
+    name: 'Qwen3.8 Flash',
+    provider: 'openrouter',
+    features: {
+      isRecommended: false,
+      isUnstable: false,
+      maxTokens: 131072,
       supportsVision: false,
       supportsTools: true
     },
