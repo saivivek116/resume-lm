@@ -69,6 +69,8 @@
 
 No credit card required • No signup fees • Open source
 
+To try tailoring without a posting handy, open a new tailored resume and click **Try with free sample jobs** under the empty job description. Choose a US posting and edit it before continuing. Your browser fetches the examples directly from The [Jobs API](https://thejobsapi.com/) without an API key or resume data. Pasting your own description skips this request.
+
 ## 🛠️ Complete Tech Stack
 
 ### Frontend & UI
